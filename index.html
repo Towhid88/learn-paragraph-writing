@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>English Paragraph Explorer — Class 6 to HSC</title>
+<meta name="theme-color" content="#132742">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/app-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/app-icon.svg">
 <link rel="stylesheet" href="guided.css">
 <link rel="stylesheet" href="study-enhancements.css">
 <link rel="stylesheet" href="writing-assessment.css">
@@ -1051,7 +1055,14 @@ document.getElementById("ibox").innerHTML='<div class="lbl">Sentence ('+s.id+')<
 DATA.forEach(s=>{const sp=document.createElement("span");sp.className="sent role-"+s.role;
 sp.innerHTML='<span class="pill pill-'+s.role+'">'+s.id+'</span>'+esc(s.text)+' ';sp.onmouseenter=sp.onclick=()=>show(s,sp);para.appendChild(sp);});
 if(DATA.length)show(DATA[0],para.firstChild);
-<\/script></body></html>`;
+<\/script><script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(error => {
+    console.warn("App installation support could not start:", error);
+  }));
+}
+</script>
+</body></html>`;
   const f=slug(stu?stu+"-"+title:title)+"-explorer.html";download(f,page,"text/html;charset=utf-8");toast("Downloaded "+f);
 }
 $("btnSplit").onclick=splitCustom;$("btnHtml").onclick=exportHtml;$("btnTxt").onclick=exportTxt;$("btnClear").onclick=clearCustom;
