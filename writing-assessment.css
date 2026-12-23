@@ -1,0 +1,43 @@
+.writing-assessment {
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+.writing-assessment h3, .assessment-result h4 { margin-bottom: 6px; }
+.writing-assessment p { color: #475569; }
+.assessment-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 12px 0;
+}
+.assessment-settings label {
+  display: flex;
+  flex: 1 1 130px;
+  flex-direction: column;
+  gap: 4px;
+  font-size: .85rem;
+  font-weight: 600;
+}
+.assessment-settings input, .assessment-settings select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px;
+  background: white;
+  color: #1e293b;
+  font: inherit;
+}
+.assessment-settings textarea { min-height: 64px; margin: 0; font: inherit; }
+.assessment-rubric { margin: 12px 0; }
+.assessment-rubric summary { cursor: pointer; font-weight: 600; }
+.assessment-rubric table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.assessment-rubric th, .assessment-rubric td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid #cbd5e1; }
+.assessment-result { margin-top: 14px; overflow-x: auto; }
+.assessment-result table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .88rem; }
+.assessment-result caption { text-align: left; font-weight: 600; margin-bottom: 5px; }
+.assessment-result th, .assessment-result td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid #cbd5e1; }
+.assessment-result ul { padding-left: 22px; margin: 8px 0; }

@@ -1,0 +1,123 @@
+/* The map stays in view while the paragraph scrolls. */
+.workspace{align-items:stretch}
+#paraGenre[hidden],#paraArch[hidden],#paraWords[hidden],#sentCountBadge[hidden],
+.study-sentence-panel[hidden]{display:none!important}
+.study-hover-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.study-control-label{font-size:.8rem;font-weight:700;color:var(--s600);margin-right:4px}
+.study-toggle{border:1px solid var(--s300);border-radius:999px;background:white;color:var(--s600);padding:5px 10px;font:inherit;font-size:.75rem;cursor:pointer}
+.study-toggle[aria-pressed="true"]{border-color:#5eead4;background:var(--tealbg);color:var(--teal);font-weight:700}
+.study-toggle[aria-pressed="false"]{opacity:.75}
+.study-sentence-panel,.study-map-panel{border:1px solid var(--s200);border-radius:10px;background:var(--s50);padding:12px 14px;margin-top:12px;overflow-wrap:anywhere}
+.study-sentence-panel{display:grid;gap:8px}
+.study-panel-title{font-size:.88rem;color:var(--navy);font-weight:750}
+.study-note-row{border-left:3px solid #99f6e4;padding-left:9px;font-size:.87rem}
+.study-note-row strong{display:block;color:var(--teal);font-size:.75rem}
+.study-note-row p,.study-map-panel p{margin:2px 0 0}
+.study-note-row [lang="bn"]{font-family:"Nirmala UI","Noto Sans Bengali",sans-serif;line-height:1.65}
+.study-placeholder,.study-map-connection{font-size:.82rem;color:var(--s600)}
+.study-map-panel{font-size:.87rem;min-height:65px}
+.container .study-map-card{position:sticky;top:12px;align-self:start;display:flex;flex-direction:column;
+  max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);min-height:0}
+.container .live-mapper-card{position:sticky;top:12px;align-self:start;display:flex;flex-direction:column;
+  max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);min-height:0}
+.study-map-card .card-head{flex:none}
+.live-mapper-card .card-head{flex:none}
+.study-map-card #mapList{min-height:0;overflow:auto;overscroll-behavior:contain;flex:1 1 auto}
+.live-mapper-card .mapper-list{min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;flex:1 1 auto}
+.study-inspector{position:relative;z-index:2;flex:none;max-height:min(40vh,360px);overflow:auto;
+  background:white;border:1px solid var(--s300);border-radius:12px;padding:10px;margin:12px 0 0;
+  box-shadow:0 5px 18px #18354a20;overscroll-behavior:contain}
+.study-inspector[hidden]{display:none!important}
+.study-inspector-head{display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:0 4px 7px;border-bottom:1px solid var(--s200);color:var(--navy);font-size:.9rem}
+.study-inspector .study-close-notes{display:inline-block;border:1px solid var(--s300);border-radius:7px;
+  padding:5px 8px;background:white;color:var(--s600);font:inherit;font-size:.78rem;cursor:pointer}
+.study-inspector{display:flex;flex-direction:column}
+.study-inspector-head{flex:none}
+.study-inspector .study-sentence-panel,.study-inspector .study-map-panel{flex:none}
+.study-mobile-nav{display:none}
+.study-inspector .study-sentence-panel,.study-inspector .study-map-panel{margin:0;border:0;padding:5px 8px}
+.study-inspector .study-map-panel{position:sticky;top:0;z-index:1;align-self:stretch;min-height:0;
+  border-bottom:1px solid var(--s200);margin:5px 0;background:var(--s50)}
+.live-mapper-card .live-notes-holder{flex:0 1 auto;min-height:0;max-height:min(48vh,440px);max-height:min(48dvh,440px);
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.live-mapper-card .live-notes-holder .inspector-box{overflow-wrap:anywhere}
+.study-synonym-list{list-style:none;display:grid;gap:6px;margin:5px 0 0;padding:0}
+.study-synonym-list li{display:flex;flex-direction:column;line-height:1.4;overflow-wrap:anywhere}
+.study-synonym-list [lang="bn"]{font-family:"Nirmala UI","Noto Sans Bengali",sans-serif;color:var(--s600)}
+#mapList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#mapList .map-row{padding:6px 8px;min-width:0;border-radius:7px}
+#mapList .map-top{margin:0;align-items:flex-start;gap:6px}
+#mapList .s-role{font-size:.76rem;line-height:1.35;overflow-wrap:anywhere}
+#mapList .s-tag{font-size:.7rem;padding:2px 5px;flex:none}
+#mapList .map-row:hover,#mapList .map-row.active-body,#mapList .map-row.active-anchor{transform:none}
+.lex-card .resource-meaning{font-family:"Nirmala UI","Noto Sans Bengali",sans-serif}
+.sent-span[role="button"],.map-row[role="button"]{cursor:pointer}
+.mobile-topic-picker,.study-close-notes{display:none}
+.lex-card .resource-gloss{display:block;color:var(--s600);font-size:.85em;margin-top:3px}
+@media(max-width:520px){#mapList{grid-template-columns:1fr}.study-toggle{padding:6px 9px}}
+@media(max-width:920px){
+  .container .study-map-card{position:static;display:block;max-height:none}
+  .container .live-mapper-card{position:static;display:block;max-height:none}
+  .live-mapper-card .mapper-list{max-height:460px;overflow-y:auto}
+  .live-mapper-card .live-notes-holder{max-height:min(46vh,400px);max-height:min(46dvh,400px)}
+  .study-map-card{scroll-margin-top:70px}
+  .study-map-card #mapList{overflow:visible}
+  .study-inspector{position:fixed;inset:auto 12px 12px;z-index:20;max-height:42vh;max-height:42dvh;
+    margin:0;box-shadow:0 4px 24px #18354a35}
+  body.study-sheet-open{padding-bottom:calc(var(--study-sheet-height,42vh) + 24px)}
+  .study-mobile-nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;
+    padding:8px;background:white;border:1px solid var(--s200);border-radius:10px;margin-bottom:10px;
+    box-shadow:0 2px 8px #18354a12}
+  .study-mobile-nav label{display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-weight:700;font-size:.8rem;color:var(--navy)}
+  .study-mobile-nav select{min-width:0;flex:1;width:100%;min-height:40px;font-size:16px}
+  .study-mobile-nav button{min-height:40px;padding:6px 9px;border:1px solid var(--s300);border-radius:7px;
+    background:white;color:var(--navy);font:inherit;font-size:.8rem;white-space:nowrap;cursor:pointer}
+  .study-inspector[hidden]{display:none!important}
+  .study-close-notes{display:inline-block;min-height:44px;padding:8px 10px;border:1px solid var(--s300);border-radius:8px;background:white;color:var(--s600);font:inherit;cursor:pointer}
+  #mapList{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+  body{padding:8px}
+  .container .header{padding:14px;margin-bottom:8px}
+  .header .legend{display:none}
+  .container .nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:10px}
+  .container .nav-btn{min-height:44px;padding:7px 4px;font-size:.78rem;white-space:normal}
+  .container .card,.container .toolkit{padding:12px;border-radius:11px;min-width:0}
+  .container .workspace,.container .grid,.container .meta-box{grid-template-columns:minmax(0,1fr);gap:10px}
+  .container .card-head{gap:8px;padding-bottom:8px;margin-bottom:10px}
+  .container .grade-bar{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .container .grade-btn{padding:8px;min-height:44px}
+  .container .grade-info{padding:9px;font-size:.82rem}
+  .container .study-tools{gap:6px;margin:8px 0}
+  .container .study-tools input{flex:1 1 100%;min-width:0;width:100%}
+  .container .study-tools button,.container .btn,.container .clear-btn,
+  .study-toggle,.study-close-notes{min-height:44px;padding:8px 10px}
+  .container #topicTabs{display:none}
+  .mobile-topic-picker{display:grid;gap:4px;font-weight:700;font-size:.9rem;margin:8px 0 12px}
+  .mobile-topic-picker select,.container input,.container select,.container textarea{font-size:16px;max-width:100%}
+  .mobile-topic-picker select{width:100%;min-height:44px;padding:8px;border:1px solid var(--s300);border-radius:8px}
+  .container .paragraph-box{padding:12px;font-size:1rem;line-height:1.9}
+  .container .sent-span{padding:2px 0}
+  .study-hover-controls{gap:5px}
+  .study-control-label{width:100%}
+  .study-toggle{font-size:.78rem}
+  .study-inspector{font-size:.95rem;line-height:1.5;background:white;padding:8px}
+  .study-inspector[hidden]{display:none!important}
+  .study-close-notes{display:inline-block;border:1px solid var(--s300);border-radius:8px;background:white;color:var(--s600);font:inherit;cursor:pointer}
+  #mapList .map-row{min-height:44px;padding:10px}
+  #mapList .s-role{font-size:.86rem}
+  .container .lex-grid,.container .meta-inputs{grid-template-columns:minmax(0,1fr)}
+  .container .mapper-list{max-height:none;overflow:visible}
+  .container .mapper-top{align-items:stretch}
+  .container .mapper-top input,.container .mapper-top select{width:100%;min-height:44px}
+  .paragraph-display .live-notes-holder{display:block;margin:10px 0;font-size:1rem;line-height:1.5;
+    max-height:min(48vh,440px);max-height:min(48dvh,440px);overflow-y:auto;overscroll-behavior:contain;
+    scrollbar-gutter:stable;border-radius:10px}
+  .paragraph-display .live-notes-holder .inspector-box{padding:10px}
+  .hint-bar>span:first-child{font-size:0}
+  .hint-bar>span:first-child::after{content:"Tap a sentence or map row to view its notes.";font-size:.8rem}
+}
+@media(pointer:coarse){
+  button:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:2px}
+}

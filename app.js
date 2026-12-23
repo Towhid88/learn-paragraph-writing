@@ -1,0 +1,144 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDrIzNXvi-aRdqprtxG8MbyfPWTl89YHU0",
+  authDomain: "learn-paragraph-writing.firebaseapp.com",
+  projectId: "learn-paragraph-writing",
+  storageBucket: "learn-paragraph-writing.firebasestorage.app",
+  messagingSenderId: "1038873133121",
+  appId: "1:1038873133121:web:d0964de3a8eaa2ff97c6c0"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
+const loginBtn = document.getElementById("login-btn");
+const logoutBtn = document.getElementById("logout-btn");
+const userInfo = document.getElementById("user-info");
+const storageKey = "paragraphAppProgress";
+let currentUser = null;
+let saveTimer;
+
+function captureProgress() {
+  const fieldIds = [
+    "topicSearch", "custom-input", "draft-title", "student-name", "assessment-grade",
+    "assessment-marks", "assessment-topic", "assessment-guides", "assessment-word-limit",
+    "assessment-word-rule"
+  ];
+  const fields = {};
+  for (const id of fieldIds) {
+    const element = document.getElementById(id);
+    if (element) fields[id] = element.value;
+  }
+  const nav = document.querySelector(".nav-btn.active");
+  const title = document.getElementById("paraTitle");
+  const activeGrade = document.querySelector(".grade-btn.active b");
+  let savedTopics = [];
+  try { savedTopics = JSON.parse(localStorage.getItem("paragraph-explorer-saved") || "[]"); } catch {}
+  return {
+    fields,
+    view: nav?.id === "navModels" ? "models" : nav?.id === "navLive" ? "live" : "guide",
+    modelTitle: title?.textContent || "",
+    modelGrade: activeGrade?.textContent || "",
+    savedTopics
+  };
+}
+
+export async function saveUserProgress(progressData = captureProgress()) {
+  try { localStorage.setItem(storageKey, JSON.stringify(progressData)); } catch (error) {
+    console.error("Could not save local progress:", error);
+  }
+  if (!currentUser) return;
+  try {
+    await setDoc(doc(db, "users", currentUser.uid), {
+      email: currentUser.email,
+      displayName: currentUser.displayName,
+      progress: progressData,
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+  } catch (error) {
+    console.error("Error saving progress:", error);
+  }
+}
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => saveUserProgress(), 500);
+}
+
+function restoreProgress(progress) {
+  if (!progress || typeof progress !== "object") return;
+  for (const [id, value] of Object.entries(progress.fields || {})) {
+    const element = document.getElementById(id);
+    if (!element || typeof value !== "string") continue;
+    element.value = value;
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+    element.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  if (Array.isArray(progress.savedTopics)) {
+    try { localStorage.setItem("paragraph-explorer-saved", JSON.stringify(progress.savedTopics)); } catch {}
+    document.getElementById("favoritesOnly")?.setAttribute("aria-pressed", "false");
+    document.getElementById("navModels")?.click();
+  }
+  if (progress.view === "live") document.getElementById("navLive")?.click();
+  else if (progress.view === "models" || progress.modelTitle) {
+    document.getElementById("navModels")?.click();
+    if (progress.modelGrade) {
+      [...document.querySelectorAll(".grade-btn")]
+        .find(button => button.querySelector("b")?.textContent === progress.modelGrade)?.click();
+    }
+    const title = progress.modelTitle?.replace(/^[^:]+:\s*/, "");
+    const topic = [...document.querySelectorAll("#topicTabs .tab-btn")]
+      .find(button => button.querySelector(".tab-title")?.textContent === title);
+    topic?.click();
+  } else document.getElementById("navGuide")?.click();
+}
+
+function loadLocalProgress() {
+  try {
+    const localData = JSON.parse(localStorage.getItem(storageKey) || "null");
+    if (localData) restoreProgress(localData);
+  } catch (error) { console.error("Error loading local progress:", error); }
+}
+
+loginBtn.addEventListener("click", async () => {
+  try { await signInWithPopup(auth, provider); }
+  catch (error) { console.error("Google Sign-In failed:", error.message); }
+});
+logoutBtn.addEventListener("click", async () => {
+  try { await signOut(auth); }
+  catch (error) { console.error("Sign out failed:", error.message); }
+});
+
+document.addEventListener("input", scheduleSave);
+document.addEventListener("change", scheduleSave);
+document.addEventListener("click", event => {
+  if (event.target.closest(".nav-btn, .grade-btn, .tab-btn, #saveTopic, #favoritesOnly, #btnClear")) scheduleSave();
+});
+
+loadLocalProgress();
+onAuthStateChanged(auth, async user => {
+  currentUser = user;
+  loginBtn.style.display = user ? "none" : "inline-block";
+  logoutBtn.style.display = user ? "inline-block" : "none";
+  userInfo.style.display = user ? "inline-block" : "none";
+  userInfo.textContent = user ? `Hi, ${user.displayName || user.email || "there"}` : "";
+  if (!user) return;
+  try {
+    const snapshot = await getDoc(doc(db, "users", user.uid));
+    if (snapshot.exists() && snapshot.data().progress) {
+      restoreProgress(snapshot.data().progress);
+    } else {
+      await saveUserProgress(captureProgress());
+    }
+  } catch (error) { console.error("Error loading progress:", error); }
+});
