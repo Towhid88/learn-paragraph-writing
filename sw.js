@@ -4,6 +4,8 @@ const APP_FILES = [
   "./index.html",
   "./manifest.webmanifest",
   "./icons/app-icon.svg",
+  "./icons/app-icon-192.png",
+  "./icons/app-icon-512.png",
   "./guided.css",
   "./guided.js",
   "./lessons.js",

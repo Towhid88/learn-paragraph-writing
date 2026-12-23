@@ -2,6 +2,10 @@
 
 Open `index.html` in a browser to use the app. Keep the accompanying JavaScript and CSS files alongside it. Netlify can publish the repository root using the included configuration. No build step is needed.
 
+## Install on a phone
+
+Publish the site over HTTPS (Netlify provides HTTPS), open its site URL in Chrome on the phone, then choose **Install app** or **Add to Home screen** from Chrome's menu. The manifest and service worker enable the install prompt and cache the app shell for offline use. Opening `index.html` as a local file does not support installation.
+
 ## Study features
 
 - Class 6–8 models and revised SSC and HSC models
