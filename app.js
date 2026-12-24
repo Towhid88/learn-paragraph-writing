@@ -64,13 +64,16 @@ function captureProgress() {
   };
 }
 
-export async function saveUserProgress(progressData = captureProgress()) {
+export async function saveUserProgress(progressData = captureProgress(), { quiet = false } = {}) {
   try { localStorage.setItem(storageKey, JSON.stringify(progressData)); } catch (error) {
     console.error("Could not save local progress:", error);
     showSyncStatus("Could not save in this browser");
   }
-  if (!currentUser || !cloudReady) { showSyncStatus("Saved in this browser"); return; }
-  showSyncStatus("Syncing…");
+  if (!currentUser || !cloudReady) {
+    if (!quiet) showSyncStatus("Saved in this browser");
+    return;
+  }
+  if (!quiet) showSyncStatus("Syncing…");
   try {
     await setDoc(doc(db, "users", currentUser.uid), {
       email: currentUser.email,
@@ -79,7 +82,7 @@ export async function saveUserProgress(progressData = captureProgress()) {
       studio: window.ParagraphStudioProgress?.get() || null,
       updatedAt: new Date().toISOString()
     }, { merge: true });
-    showSyncStatus("Synced");
+    if (!quiet) showSyncStatus("Synced");
   } catch (error) {
     console.error("Error saving progress:", error);
     showSyncStatus("Sync failed · saved in this browser");
@@ -88,7 +91,8 @@ export async function saveUserProgress(progressData = captureProgress()) {
 
 function scheduleSave() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => saveUserProgress(), 500);
+  if (syncStatus?.textContent === "Synced") showSyncStatus("");
+  saveTimer = setTimeout(() => saveUserProgress(captureProgress(), { quiet: true }), 500);
 }
 
 function restoreProgress(progress) {
