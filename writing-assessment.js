@@ -3,12 +3,14 @@
   if(typeof module==="object" && module.exports) module.exports=factory(require("./writing-wordlist.js"));
   else root.WritingAssessment=factory(root.WritingWordlist||[]);
 })(globalThis,function(wordlist){
+  // Class allowances are normalized rubric points, applied after the shared
+  // criteria so an identical draft earns more in a lower class.
   const profiles={
-    "6":{name:"Class 6",words:150,rule:"approx",marks:10,focus:"সহজ শব্দ, clear sentence আর relevant detail ব্যবহার করো।"},
-    "7":{name:"Class 7",words:150,rule:"approx",marks:10,focus:"সহজ linking word আর relevant detail দিয়ে idea গুছিয়ে লেখো।"},
-    "8":{name:"Class 8",words:170,rule:"approx",marks:10,focus:"ব্যাখ্যা দিয়ে idea আরও ভালোভাবে বোঝাও, আর sentence structure-এ variety আনো।"},
-    "9":{name:"Class 9–10 (SSC)",words:200,rule:"approx",marks:10,focus:"প্রাসঙ্গিক point ব্যাখ্যা ও example দিয়ে লেখো; sentence যেন clear আর varied হয়।"},
-    "11":{name:"Class 11–12 (HSC)",words:200,rule:"max",marks:15,focus:"নির্ভুল word choice, logical connection আর grammar ঠিক রেখে idea বিস্তারিতভাবে লেখো।"}
+    "6":{name:"Class 6",words:150,rule:"approx",marks:10,calibration:2,focus:"সহজ শব্দ, clear sentence আর relevant detail ব্যবহার করো। এই class-এ clear communication-কে বেশি গুরুত্ব দেওয়া হয়।"},
+    "7":{name:"Class 7",words:150,rule:"approx",marks:10,calibration:1.5,focus:"সহজ linking word আর relevant detail দিয়ে idea গুছিয়ে লেখো।"},
+    "8":{name:"Class 8",words:170,rule:"approx",marks:10,calibration:1,focus:"ব্যাখ্যা দিয়ে idea আরও ভালোভাবে বোঝাও, আর sentence structure-এ variety আনো।"},
+    "9":{name:"Class 9–10 (SSC)",words:200,rule:"approx",marks:10,calibration:0.5,focus:"প্রাসঙ্গিক point ব্যাখ্যা ও example দিয়ে লেখো; sentence যেন clear আর varied হয়।"},
+    "11":{name:"Class 11–12 (HSC)",words:200,rule:"max",marks:15,calibration:0.25,focus:"নির্ভুল word choice, logical connection আর grammar ঠিক রেখে idea বিস্তারিতভাবে লেখো।"}
   };
   const rubric=[
     {name:"Content ও relevance",weight:4,high:"নির্দিষ্ট detail দিয়ে topic আর guiding question-গুলোর উত্তর দিয়েছ।",middle:"প্রাসঙ্গিক point আছে, তবে কিছু জায়গায় ব্যাখ্যা অসম্পূর্ণ বা খুব general।",low:"গুরুত্বপূর্ণ point বাদ গেছে, topic থেকে সরে গেছে, বা একই কথা বারবার এসেছে।"},
@@ -250,11 +252,12 @@
     const topicOnlyCeiling=solutionCount>=2&&causeCount>=1?7.5:7;
     const topicCoverage=targetWords.length?hits/targetWords.length:0;
     const topicCapApplies=!guides&&(!topic||topicCoverage<0.6);
-    if(topicCapApplies) capNotes.push(`Guiding question ${topic?"দেওয়া হয়নি বা topic-এর সঙ্গে মিল কম":"দেওয়া হয়নি"}: পুরো content coverage যাচাই করা যায়নি। তাই আনুমানিক নম্বর ১০-এর মধ্যে ${topicOnlyCeiling}-এ সীমিত।`);
+    const adjustedTopicCeiling=Math.min(10,topicOnlyCeiling+profile.calibration);
+    if(topicCapApplies) capNotes.push(`Guiding question ${topic?"দেওয়া হয়নি বা topic-এর সঙ্গে মিল কম":"দেওয়া হয়নি"}: পুরো content coverage যাচাই করা যায়নি। এই class-এর জন্য topic ceiling ${adjustedTopicCeiling}-এ সমন্বয় করা হয়েছে।`);
     const capNote=capNotes.join(" ");
     if(rule==="max" && c.words>limit){const over=Math.min(1,(c.words-limit)/limit);content-=over*0.45;organization-=over*0.45;}
     const clampTo=(n,max)=>Math.max(0,Math.min(max,n));
-    const values=[clampTo(content,4),clampTo(organization,3),clampTo(language,2),clampTo(mechanics,1)];
+    let values=[clampTo(content,4),clampTo(organization,3),clampTo(language,2),clampTo(mechanics,1)];
     // Repeated errors must lower the overall mark, not only the language row.
     // This keeps polished-looking structure from masking weak accuracy.
     const languageErrorCount=errorCount+spellingCount;
@@ -262,15 +265,23 @@
     // A topic label alone cannot show whether the complete assignment was met.
     // Keep topic-only estimates at the middle band unless questions provide
     // enough context to assess full content coverage.
-    const scoreCeiling=Math.min(accuracyCeiling,topicCapApplies?topicOnlyCeiling:10);
+    const baseScoreCeiling=Math.min(accuracyCeiling,topicCapApplies?topicOnlyCeiling:10);
+    const scoreCeiling=Math.min(10,baseScoreCeiling+profile.calibration);
     let currentTotal=values.reduce((a,b)=>a+b,0);
-    if(currentTotal>scoreCeiling){
-      let deduction=currentTotal-scoreCeiling;
+    if(currentTotal>baseScoreCeiling){
+      let deduction=currentTotal-baseScoreCeiling;
       for(const i of [2,3,0,1]){
         const cut=Math.min(values[i],deduction);
         values[i]-=cut;
         deduction-=cut;
       }
+    }
+    currentTotal=values.reduce((a,b)=>a+b,0);
+    const calibration=Math.max(0,Math.min(profile.calibration,scoreCeiling-currentTotal,10-currentTotal));
+    const availableRoom=10-currentTotal;
+    if(calibration>0 && availableRoom>0){
+      const share=calibration/availableRoom;
+      values=values.map((value,i)=>value+(rubric[i].weight-value)*share);
     }
     const details=[
       targetWords.length?`${guides?"Topic আর guiding question":"Topic"}: ${targetWords.length}টা keyword-এর মধ্যে ${hits}টা paragraph-এ আছে। ${values[0]>=3.1?rubric[0].high:values[0]>=1.8?rubric[0].middle:rubric[0].low}`:`Content-এর relevance ভালোভাবে check করতে topic বা guiding question যোগ করো। ${values[0]>=3.1?rubric[0].high:values[0]>=1.8?rubric[0].middle:rubric[0].low}`,
@@ -283,7 +294,7 @@
     const percent=Math.round(rubricScore/10*100), score=Math.round(percent*max)/100;
     const advice=[];
     if(!topic&&!guides) advice.push("Content-এর relevance check করার জন্য topic আর guiding question যোগ করো।");
-    else if(topicCapApplies) advice.push(`Guiding question-গুলো যোগ করো; শুধু topic দেখে আনুমানিক নম্বর ১০-এর মধ্যে ${topicOnlyCeiling}-এ সীমিত রাখা হয়েছে।`);
+    else if(topicCapApplies) advice.push(`Guiding question-গুলো যোগ করো; শুধু topic দেখে content coverage পুরোপুরি যাচাই করা যায় না। এই class-এর জন্য topic ceiling ${adjustedTopicCeiling}/10।`);
     if(repetition>=0.2) advice.push("একই বা vague point বারবার না লিখে প্রতিটি main idea-র সঙ্গে specific explanation বা example দাও।");
     if(ideaRepetition>=0.35) advice.push("কিছু word আর idea বারবার এসেছে; প্রতিটি cause বা effect একবার বলো, তারপর নতুন supporting point যোগ করো।");
     if(craft.openerVariety<0.55) advice.push("Sentence-এর শুরুতে variety আনো। একই linking word বারবার না দিয়ে cause, contrast, time বা example দিয়ে idea-গুলো connect করো।");

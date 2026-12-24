@@ -49,7 +49,7 @@
     }
     const r=current(), heading=document.createElement("h4"), note=document.createElement("p");
     heading.textContent=`Estimated score ${r.percent}% · প্রায় ${r.score}/${r.max} marks`;
-    note.textContent=`${r.profile} · ${r.words} words · ${r.sentences} sentences। এটা practice-এর জন্য আনুমানিক score; teacher-এর feedback-ও নাও। ${r.capped}`;
+    note.textContent=`${r.profile} · ${r.words} words · ${r.sentences} sentences। Class অনুযায়ী প্রত্যাশা ধরে নম্বর দেওয়া হয়েছে। এটা practice-এর জন্য আনুমানিক score; teacher-এর feedback-ও নাও। ${r.capped}`;
     const focus=document.createElement("p");
     focus.textContent=r.focus;
     const table=document.createElement("table");

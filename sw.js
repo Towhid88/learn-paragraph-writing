@@ -1,4 +1,4 @@
-const CACHE_NAME = "paragraph-explorer-v1";
+const CACHE_NAME = "paragraph-explorer-v2";
 const APP_FILES = [
   "./",
   "./index.html",
