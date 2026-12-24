@@ -10,7 +10,7 @@
     "7":{name:"Class 7",words:150,rule:"approx",marks:10,calibration:1.5,focus:"সহজ linking word আর relevant detail দিয়ে idea গুছিয়ে লেখো।"},
     "8":{name:"Class 8",words:170,rule:"approx",marks:10,calibration:1,focus:"ব্যাখ্যা দিয়ে idea আরও ভালোভাবে বোঝাও, আর sentence structure-এ variety আনো।"},
     "9":{name:"Class 9–10 (SSC)",words:200,rule:"approx",marks:10,calibration:0.5,focus:"প্রাসঙ্গিক point ব্যাখ্যা ও example দিয়ে লেখো; sentence যেন clear আর varied হয়।"},
-    "11":{name:"Class 11–12 (HSC)",words:200,rule:"max",marks:15,calibration:0.25,focus:"নির্ভুল word choice, logical connection আর grammar ঠিক রেখে idea বিস্তারিতভাবে লেখো।"}
+    "11":{name:"Class 11–12 (HSC)",words:200,rule:"max",marks:10,calibration:0.25,focus:"নির্ভুল word choice, logical connection আর grammar ঠিক রেখে idea বিস্তারিতভাবে লেখো।"}
   };
   const rubric=[
     {name:"Content ও relevance",weight:4,high:"নির্দিষ্ট detail দিয়ে topic আর guiding question-গুলোর উত্তর দিয়েছ।",middle:"প্রাসঙ্গিক point আছে, তবে কিছু জায়গায় ব্যাখ্যা অসম্পূর্ণ বা খুব general।",low:"গুরুত্বপূর্ণ point বাদ গেছে, topic থেকে সরে গেছে, বা একই কথা বারবার এসেছে।"},
@@ -58,10 +58,10 @@
     const text=parts.join(" ");
     const syntaxCount=(text.match(/\b(?:although|because|while|whereas|which|who|whose|that|when|whenever|if|unless|so that|rather than|even as)\b|[,;:—–]/gi)||[]).length;
     const syntaxVariety=clamp(syntaxCount/Math.max(1,parts.length*0.65));
-    const concreteCount=(text.match(/\b(?:for example|for instance|such as|including|in particular|during|at night|each day|students|workers|families|patients|commuters|farmers|children|homes|schools|hospitals|roads|rivers|farms|villages|cities|factories|clinics|\d{1,4})\b/gi)||[]).length;
-    const development=clamp(concreteCount/Math.max(1,parts.length*0.65));
-    const bridgeCount=(text.match(/\b(?:however|yet|while|whereas|meanwhile|conversely|ultimately|therefore|consequently|as a result|at the same time|in contrast|even so)\b/gi)||[]).length;
-    const cohesion=clamp(bridgeCount/Math.max(1,parts.length*0.28));
+    const concreteCount=(text.match(/\b(?:for example|for instance|such as|including|in particular|during|at night|each day|students|workers|families|patients|commuters|farmers|children|child|homes|schools|school|hospitals|hospital|roads|road|rivers|farms|villages|cities|factories|clinics|junctions?|vehicles?|drivers?|pedestrians?|pavements?|crossings?|\d{1,4})\b/gi)||[]).length;
+    const development=clamp(concreteCount/Math.max(1,parts.length*0.3));
+    const bridgeCount=(text.match(/\b(?:however|yet|while|whereas|meanwhile|conversely|ultimately|therefore|consequently|as a result|at the same time|in contrast|even so|further|where|another|for instance|for example)\b/gi)||[]).length;
+    const cohesion=clamp(bridgeCount/Math.max(1,parts.length*0.22));
     return {lexicalRange,precision,openerVariety,lengthVariety,syntaxVariety,development,cohesion};
   }
 
@@ -70,6 +70,13 @@
     [/\b(?:they|we|you)\s+(?:is|was|has|does|doesn't|doesn’t)\b/gi,"Check subject–verb agreement."],
     [/\bI\s+(?:is|are|has|does)\b/gi,"Check the verb after “I”."],
     [/\b(?:people|children|students|trees|books|schools|teachers|vehicles|drivers|roads)\s+(?:is|was|does|has)\b/gi,"Check the plural subject and verb."],
+    [/\b(?:they|we|you|drivers|buses|cars|vehicles)\s+(?:driving|crossing|following|overtaking|speeding|going|coming|dying)\b/gi,"Add the helping verb where needed (for example, “are driving”)."],
+    [/\b(?:drive|driving|come|coming|move|moving)\s+very\s+speed\b/gi,"Use an adverb such as “very quickly” or the phrase “at high speed”.","word-choice"],
+    [/\b(?:buses|cars|taxis|bikes|vehicles|drivers)\s+(?:also\s+)?not\s+(?:follow|obey|stop|give|drive|keep)\b/gi,"Use an auxiliary verb: “do not follow” or “does not follow”."],
+    [/\btheir\s+(?:brake|driver|vehicle)\s+(?:don't|don’t|do not)\b/gi,"Check agreement between the plural subject and verb."],
+    [/\b(?:they|people|drivers|buses|cars|vehicles)\s+(?:do|does)\s+(?:an?\s+)?accidents?\b/gi,"Use a natural phrase such as “cause accidents”.","word-choice"],
+    [/\bdie\s+the\s+(?:persons|people|passengers)\b/gi,"Use a natural sentence such as “people die” or “the passengers are killed”.","word-choice"],
+    [/\bthe\s+general\s+people\s+also\s+the\s+drivers\b/gi,"This sentence is incomplete; give the subject a clear verb."],
     [/\b(?:he|she|it)\s+(?:go|need|help|make|give|take|want|like|work|play|study|cause|create|bring|come|remain|fall|enter|feel|roar|flash)\b/gi,"Check the verb ending for a singular subject."],
     [/\b(?:rain|sun|sky|street|student|school|mother|day|water|family|child|cloud|thunder|lightning|rickshaw)\s+(?:fall|come|bring|make|taste|go|feel|enter|create|close|cover|roar|flash|suffer|stay|enjoy|float|move|cause)\b/gi,"Check subject–verb agreement; use a singular verb with a singular subject."],
     [/\b(?:rain|sun|sky|street|student|school|mother|day|water|family|child|cloud|thunder|lightning|rickshaw)\s+(?:is|are|was|were|remain)\s+(?:seen|cover|close|earn|go|move|enter|make|bring|feel|float)\b/gi,"Check the verb form; passive forms need “be” plus a past participle."],
@@ -116,7 +123,7 @@
 
   // Expanded dictionary of common student misspellings
   const misspellings=new Set((
-    "teh recieve definately becouse becaus enviroment enviornment goverment govarnment educaton educatin " +
+    "teh comon irresposible jebra corsing crosing recieve definately becouse becaus enviroment enviornment goverment govarnment educaton educatin " +
     "studant studens importent importanly improtant diffrent benifit benifits happend alot thier wierd " +
     "seperately seperate untill wich ths wch langauge grammer writting writen knoladge knowlege neccessary " +
     "necesary freind frend beautifull usefull succes successfull acheive acheivement accomodation commitee " +
@@ -226,7 +233,9 @@
     const styleCount=flags.filter(f=>f.kind==="style").length;
     const spellingCount=flags.filter(f=>f.kind==="spelling").length;
     const systemic=errorCount>=3 || spellingCount>=2 || repetition>=0.3;
-    const topicStems=new Set(targetWords);
+    // Repeated topic nouns are expected in a focused paragraph; count repeated
+    // claims instead of penalizing terms such as “traffic” or “vehicles”.
+    const topicStems=new Set([...targetWords,"traffic","road","accident","driver","vehicle","pedestrian","pavement","crossing","junction","safety","driving","safer","speed","life","lives","school","training","street","child"]);
     const contentFreq=new Map();
     for(const raw of words(source)){const w=stem(raw);if(w.length>3&&!stop.has(w)&&!topicStems.has(w))contentFreq.set(w,(contentFreq.get(w)||0)+1);}
     const repeatedIdeas=[...contentFreq].filter(([,n])=>n>=3).reduce((n,[,count])=>n+count-2,0);
@@ -235,9 +244,9 @@
     const conventionalPenalty=Math.max(0,0.72-craft.openerVariety)*0.45+Math.max(0,0.35-craft.syntaxVariety)*0.25;
     const vague=(lower.match(/\b(?:very important|very good|very useful|in many ways|a lot|big problem|good for our life)\b/g)||[]).length;
     const short= c.words<25;
-    let content= c.words===0?0:1.7+Math.min(0.65,c.words/210)+relevance*0.9+Math.min(0.25,links*0.025)+craft.development*0.35+craft.cohesion*0.2-repetition*2.1-ideaRepetition*0.35-(targetWords.length&&hits===0?0.7:0)-Math.min(1.25,vague*0.2)-Math.min(0.8,(errorCount+spellingCount+wordChoiceCount*0.5)*0.08);
+    let content= c.words===0?0:1.8+Math.min(0.65,c.words/210)+relevance*0.9+Math.min(0.25,links*0.025)+craft.development*0.35+craft.cohesion*0.2-repetition*2.1-ideaRepetition*0.35-(targetWords.length&&hits===0?0.7:0)-Math.min(1.25,vague*0.2)-Math.min(0.8,(errorCount+spellingCount+wordChoiceCount*0.5)*0.08);
     if(rule==="approx" && c.words<limit*0.55) content-=Math.min(0.8,(limit-c.words)/limit*0.8);
-    let organization=c.words===0?0:0.8+Math.min(0.65,Math.max(0,c.sentences-1)*0.1)+Math.min(0.2,links*0.025)+craft.openerVariety*0.35+craft.cohesion*0.35+craft.development*0.2-conventionalPenalty-repetition*1.4-ideaRepetition*0.35-(/\n\s*\n/.test(source)?0.7:0)-Math.min(0.7,vague*0.07);
+    let organization=c.words===0?0:0.9+Math.min(0.65,Math.max(0,c.sentences-1)*0.1)+Math.min(0.2,links*0.025)+craft.openerVariety*0.35+craft.cohesion*0.45+craft.development*0.3-conventionalPenalty-repetition*1.4-ideaRepetition*0.35-(/\n\s*\n/.test(source)?0.7:0)-Math.min(0.7,vague*0.07);
     if(c.sentences<2 && c.words) organization=Math.min(organization,0.85);
     let language=c.words===0?0:1.0+Math.min(0.35,Math.max(0,avgLen-5)*0.02)+craft.lexicalRange*0.3+craft.precision*0.25+craft.syntaxVariety*0.3+craft.lengthVariety*0.15-Math.min(1.1,errorCount*0.22+wordChoiceCount*0.08+spellingCount*0.15)-(systemic?0.65:0);
     if(systemic) language=Math.min(language,0.9);
@@ -261,7 +270,7 @@
     // Repeated errors must lower the overall mark, not only the language row.
     // This keeps polished-looking structure from masking weak accuracy.
     const languageErrorCount=errorCount+spellingCount;
-    const accuracyCeiling=languageErrorCount>=7?5.8:languageErrorCount>=5?6.5:languageErrorCount>=3?7.4:languageErrorCount>=2?8.2:10;
+    const accuracyCeiling=languageErrorCount>=10?4.8:languageErrorCount>=7?5.8:languageErrorCount>=5?6.5:languageErrorCount>=3?7.4:languageErrorCount>=2?8.2:10;
     // A topic label alone cannot show whether the complete assignment was met.
     // Keep topic-only estimates at the middle band unless questions provide
     // enough context to assess full content coverage.

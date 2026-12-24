@@ -125,7 +125,7 @@ button:focus-visible,input:focus-visible,.sent-span:focus-visible{outline:3px so
   <div class="header">
     <div>
       <h1>English Paragraph Explorer — Class 6 to HSC</h1>
-      <p>Pick your class &bull; model paragraphs at the right length and difficulty &bull; Live Paste &amp; Export mapper</p>
+      <p>Pick your class &bull; model paragraphs at the right length and difficulty &bull; Evaluate Your Paragraph</p>
     </div>
     <div class="legend">
       <span class="legend-item"><span class="dot anchor"></span> Topic Sentence &amp; Concluding Sentence</span>
@@ -142,7 +142,7 @@ button:focus-visible,input:focus-visible,.sent-span:focus-visible{outline:3px so
   <nav class="nav" aria-label="Main sections">
     <button class="nav-btn active" id="navGuide" aria-current="page">Writing Studio</button>
     <button class="nav-btn" id="navModels">📚 Model Paragraphs</button>
-    <button class="nav-btn" id="navLive">✍️ Live Paste &amp; Export</button>
+    <button class="nav-btn" id="navLive">✍️ Evaluate Your Paragraph</button>
   </nav>
 
   <!-- MODEL VIEW -->
@@ -194,7 +194,7 @@ button:focus-visible,input:focus-visible,.sent-span:focus-visible{outline:3px so
   <div id="liveView" class="hidden">
     <div class="grid">
       <div class="card">
-        <div class="card-head"><h2>Paste a Paragraph, Map It &amp; Export</h2><span class="badge wc" id="custom-word-count">0 Words · 0 Sentences</span></div>
+        <div class="card-head"><h2>Evaluate Your Paragraph</h2><span class="badge wc" id="custom-word-count">0 Words · 0 Sentences</span></div>
         <div class="meta-inputs">
           <label>Paragraph title<input type="text" id="draft-title" placeholder="e.g., Price Hike"></label>
           <label>Student name (optional)<input type="text" id="student-name" placeholder="Student name"></label>
@@ -208,8 +208,8 @@ button:focus-visible,input:focus-visible,.sent-span:focus-visible{outline:3px so
         </div>
         <div id="export-status" class="status-toast hidden"></div>
         <section class="writing-assessment" aria-labelledby="assessment-heading">
-          <h3 id="assessment-heading">Writing assessment</h3>
-          <p>Get an estimated practice score and feedback for your class level.</p>
+          <h3 id="assessment-heading">Paragraph evaluation</h3>
+          <p>Get an estimated score and specific feedback on your paragraph for your class level.</p>
           <details class="assessment-rubric">
             <summary>How your writing is assessed</summary>
             <p>This rubric uses the supplied weighting, shown as percentages. Scores include class-level expectations: younger classes receive more allowance, while SSC and HSC writing is judged against higher expectations. Automatic marks are estimates and can be reviewed by a teacher.</p>
@@ -240,13 +240,13 @@ button:focus-visible,input:focus-visible,.sent-span:focus-visible{outline:3px so
           <div id="assessment-result" class="assessment-result" aria-live="polite" hidden></div>
         </section>
         <div id="custom-preview-wrapper" class="hidden">
-          <div class="card-head"><h2>Interactive Hover Preview</h2></div>
+          <div class="card-head"><h2>Sentence Feedback Preview</h2></div>
           <div class="paragraph-display" id="custom-paragraph-display"></div>
           <div class="legend2" id="liveLegend"></div>
         </div>
       </div>
       <div class="card live-mapper-card">
-        <div class="card-head"><h2>Role &amp; Note Mapper</h2><span class="badge">Live Editor</span></div>
+        <div class="card-head"><h2>Sentence Feedback &amp; Notes</h2><span class="badge">Live Review</span></div>
         <div class="inspector-box" id="custom-inspector-box" style="margin-bottom:12px"><div class="inspector-empty">Hover any sentence in your preview to see its role and your teaching note.</div></div>
         <div id="mapper-controls" class="mapper-list"></div>
       </div>
@@ -956,7 +956,7 @@ function showView(view){
 $("navGuide").onclick=()=>showView("guide");
 $("navModels").onclick=()=>showView("models");$("navLive").onclick=()=>showView("live");
 
-/* ===== LIVE PASTE & EXPORT ===== */
+/* ===== EVALUATE YOUR PARAGRAPH ===== */
 const ROLES=[
  {val:"unassigned",name:"Needs review"},{val:"hook",name:"Topic Sentence"},{val:"context",name:"Point (P)"},{val:"thesis",name:"Explain (E)"},
  {val:"body",name:"Illustrate (I)"},{val:"evidence",name:"Link (L)"},{val:"concl",name:"Concluding Sentence"}];
@@ -1012,7 +1012,7 @@ function inspect(s,el){
   if(el)el.classList.add("active");
   $("custom-inspector-box").innerHTML=`<div class="insp-label">${s.id} · ${roleName(s.role)}</div>
     <div class="insp-quote">"${esc(s.text)}"</div><div class="insp-label">Teaching / Structural Note</div>
-    <div>${s.note?esc(s.note):"<em>No note yet — type one in the mapper below.</em>"}</div>`;
+    <div>${s.note?esc(s.note):"<em>No note yet — add a note in the sentence feedback panel.</em>"}</div>`;
 }
 function clearCustom(){
   ["custom-input","draft-title","student-name"].forEach(id=>$(id).value="");
@@ -1120,9 +1120,19 @@ renderAll();
 <script type="module" src="app.js"></script>
 <script>
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(error => {
-    console.warn("App installation support could not start:", error);
-  }));
+  let refreshingForWorkerUpdate = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (refreshingForWorkerUpdate) return;
+    refreshingForWorkerUpdate = true;
+    window.location.reload();
+  });
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(registration => {
+      registration.update().catch(error => console.warn("App update check could not complete:", error));
+    }).catch(error => {
+      console.warn("App installation support could not start:", error);
+    });
+  });
 }
 </script>
 </body>

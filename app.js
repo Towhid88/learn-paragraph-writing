@@ -29,7 +29,13 @@ let currentUser = null;
 let saveTimer;
 let cloudReady = false;
 const syncStatus = document.getElementById("sync-status");
-function showSyncStatus(message){ if(syncStatus) syncStatus.textContent=message; }
+let syncStatusTimer;
+function showSyncStatus(message){
+  if(!syncStatus) return;
+  clearTimeout(syncStatusTimer);
+  syncStatus.textContent=message;
+  if(message==="Synced") syncStatusTimer=setTimeout(()=>{syncStatus.textContent="";},2500);
+}
 
 function captureProgress() {
   const fieldIds = [

@@ -15,7 +15,7 @@ Publish the site over HTTPS (Netlify provides HTTPS), open its site URL in Chrom
 - Advanced lexical resources drawn from expressions in the model, cohesive devices and sentence types
 - Topic search and saved topics, stored in the current browser when storage is available
 - Live paragraph mapping and downloadable HTML or text
-- Class-based writing feedback and estimated marks in Live Paste & Export
+- Class-based writing feedback and estimated marks in Evaluate Your Paragraph
 
 ## Writing Studio
 
@@ -27,9 +27,9 @@ The revised HSC non-narrative models use two connected PEIL blocks and a conclus
 
 Practice quizzes give feedback on sentence roles and order. Spaced review offers a recall rating that schedules the next review. The dashboard shows completed lessons, drafts, quiz accuracy, due reviews and recent activity.
 
-Drafts and progress are stored in the current browser when storage is available. When signed in with Google, the app also syncs live writing, mapper roles and notes, assessment fields, saved topics, Writing Studio drafts, completed lessons, quiz results and review history to the user's account. If the current browser has newer saved progress than the account, the browser copy is synced after sign-in. A free writing path is available alongside the guided lessons, and either path can send a draft to Live Paste & Export for assessment.
+Drafts and progress are stored in the current browser when storage is available. When signed in with Google, the app also syncs live writing, sentence feedback and notes, assessment fields, saved topics, Writing Studio drafts, completed lessons, quiz results and review history to the user's account. If the current browser has newer saved progress than the account, the browser copy is synced after sign-in. A free writing path is available alongside the guided lessons, and either path can send a draft to Evaluate Your Paragraph for assessment.
 
-The live paste preview also offers language notes. Full Bangla meanings are available for sentences matching the model collection. Other pasted sentences receive vocabulary and wording suggestions when the local resources support them.
+The paragraph review also offers language notes. Full Bangla meanings are available for sentences matching the model collection. Other pasted sentences receive vocabulary and wording suggestions when the local resources support them.
 
 Sentence types are estimated from grammatical patterns. Wording suggestions are drawn from local resources and may require teacher review.
 
@@ -37,7 +37,7 @@ SSC and HSC models use IELTS Band 7–8 and Band 8–9 qualities as learning tar
 
 ## Writing assessment
 
-Paste a draft in **Live Paste & Export** and select the class level. Feedback updates as the draft changes. Add the assignment prompt or paragraph title to help the topic check. The marks available field is editable to match the question. The default practice totals are 10 for Classes 6–10 and 15 for HSC.
+Paste a draft in **Evaluate Your Paragraph** and select the class level. Feedback updates as the draft changes. Add the assignment prompt or paragraph title to help the topic check. The marks available field is editable to match the question. The default practice total is 10 marks for all class levels, including HSC.
 
 Open **How your writing is assessed** to see the supplied 10-mark rubric. Content and relevance carry 4 marks, organization and coherence 3, language use 2, and mechanics 1. The score guide describes 5, 6 and 9 marks. Enter guiding questions one per line to include them in the relevance check. The available marks field scales the rubric to the question total.
 
