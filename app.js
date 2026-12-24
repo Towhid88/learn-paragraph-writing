@@ -28,6 +28,8 @@ const storageKey = "paragraphAppProgress";
 let currentUser = null;
 let saveTimer;
 let cloudReady = false;
+const syncStatus = document.getElementById("sync-status");
+function showSyncStatus(message){ if(syncStatus) syncStatus.textContent=message; }
 
 function captureProgress() {
   const fieldIds = [
@@ -50,15 +52,19 @@ function captureProgress() {
     view: nav?.id === "navModels" ? "models" : nav?.id === "navLive" ? "live" : "guide",
     modelTitle: title?.textContent || "",
     modelGrade: activeGrade?.textContent || "",
-    savedTopics
+    savedTopics,
+    mapper: window.ParagraphLiveMapper?.get() || [],
+    updatedAt: Date.now()
   };
 }
 
 export async function saveUserProgress(progressData = captureProgress()) {
   try { localStorage.setItem(storageKey, JSON.stringify(progressData)); } catch (error) {
     console.error("Could not save local progress:", error);
+    showSyncStatus("Could not save in this browser");
   }
-  if (!currentUser || !cloudReady) return;
+  if (!currentUser || !cloudReady) { showSyncStatus("Saved in this browser"); return; }
+  showSyncStatus("Syncing…");
   try {
     await setDoc(doc(db, "users", currentUser.uid), {
       email: currentUser.email,
@@ -67,8 +73,10 @@ export async function saveUserProgress(progressData = captureProgress()) {
       studio: window.ParagraphStudioProgress?.get() || null,
       updatedAt: new Date().toISOString()
     }, { merge: true });
+    showSyncStatus("Synced");
   } catch (error) {
     console.error("Error saving progress:", error);
+    showSyncStatus("Sync failed · saved in this browser");
   }
 }
 
@@ -86,6 +94,7 @@ function restoreProgress(progress) {
     element.dispatchEvent(new Event("input", { bubbles: true }));
     element.dispatchEvent(new Event("change", { bubbles: true }));
   }
+  window.ParagraphLiveMapper?.restore(progress.mapper);
   if (Array.isArray(progress.savedTopics)) {
     try { localStorage.setItem("paragraph-explorer-saved", JSON.stringify(progress.savedTopics)); } catch {}
     document.getElementById("favoritesOnly")?.setAttribute("aria-pressed", "false");
@@ -114,11 +123,11 @@ function loadLocalProgress() {
 
 loginBtn.addEventListener("click", async () => {
   try { await signInWithPopup(auth, provider); }
-  catch (error) { console.error("Google Sign-In failed:", error.message); }
+  catch (error) { console.error("Google Sign-In failed:", error.message); showSyncStatus("Sign in failed · local save remains available"); }
 });
 logoutBtn.addEventListener("click", async () => {
   try { await signOut(auth); }
-  catch (error) { console.error("Sign out failed:", error.message); }
+  catch (error) { console.error("Sign out failed:", error.message); showSyncStatus("Sign out failed"); }
 });
 
 document.addEventListener("input", scheduleSave);
@@ -136,13 +145,20 @@ onAuthStateChanged(auth, async user => {
   logoutBtn.style.display = user ? "inline-block" : "none";
   userInfo.style.display = user ? "inline-block" : "none";
   userInfo.textContent = user ? `Hi, ${user.displayName || user.email || "there"}` : "";
-  if (!user) return;
+  if (!user) { showSyncStatus("Saved in this browser"); return; }
+  showSyncStatus("Checking saved progress…");
   try {
+    let localData=null;
+    try { localData=JSON.parse(localStorage.getItem(storageKey)||"null"); } catch {}
     const snapshot = await getDoc(doc(db, "users", user.uid));
     const cloudData = snapshot.exists() ? snapshot.data() : {};
-    if (cloudData.progress) restoreProgress(cloudData.progress);
-    const hasCloudStudio = window.ParagraphStudioProgress?.restore(cloudData.studio) || false;
+    const localTime=Number(localData?.updatedAt)||0;
+    const cloudTime=Number(cloudData.progress?.updatedAt)||Date.parse(cloudData.updatedAt)||0;
+    const localIsNewer=!!localData && localTime>cloudTime;
+    if (cloudData.progress && !localIsNewer) restoreProgress(cloudData.progress);
+    const hasCloudStudio=!localIsNewer && (window.ParagraphStudioProgress?.restore(cloudData.studio)||false);
     cloudReady = true;
-    if (!cloudData.progress || !hasCloudStudio) await saveUserProgress(captureProgress());
-  } catch (error) { console.error("Error loading progress:", error); }
+    if (!cloudData.progress || localIsNewer || !hasCloudStudio) await saveUserProgress(captureProgress());
+    else showSyncStatus("Synced");
+  } catch (error) { console.error("Error loading progress:", error); showSyncStatus("Could not load cloud progress · local save remains available"); }
 });

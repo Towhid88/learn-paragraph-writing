@@ -83,6 +83,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .insp-label{font-size:.74rem;font-weight:700;text-transform:uppercase;color:var(--s600);margin:10px 0 3px}.insp-label:first-child{margin-top:0}
 .insp-quote{font-style:italic;background:#fff;padding:10px 12px;border-left:3px solid var(--primary);border-radius:4px;font-size:.92rem}
 .meta-inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.meta-inputs label{display:grid;gap:4px;font-size:.83rem;font-weight:600;color:var(--s600)}
 @media(max-width:540px){.meta-inputs{grid-template-columns:1fr}}
 textarea{width:100%;min-height:140px;padding:12px;border:1px solid var(--s200);border-radius:8px;font:inherit;font-size:.95rem;line-height:1.6;resize:vertical;margin-bottom:12px}
 select,input[type=text]{padding:6px 10px;border:1px solid var(--s200);border-radius:6px;font-size:.85rem;background:#fff}
@@ -94,7 +95,10 @@ textarea:focus,input:focus,select:focus{outline:2px solid var(--primary);border-
 .mapper-list{display:flex;flex-direction:column;gap:10px;margin-top:12px;max-height:460px;overflow-y:auto;padding-right:4px}
 .mapper-row{background:var(--s50);border:1px solid var(--s200);border-radius:8px;padding:11px;display:flex;flex-direction:column;gap:7px}
 .mapper-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mapper-top label{display:grid;gap:4px;flex:1 1 150px;font-size:.78rem;font-weight:650;color:var(--s600)}
 .status-toast{font-size:.82rem;color:var(--ok);font-weight:600;margin-bottom:8px}
+.sync-status{font-size:.75rem;color:#d5eae7;flex-basis:100%;text-align:right}
+.role-unassigned{background:#f1f5f9;border-bottom:2px dotted #64748b}.pill-unassigned{background:#64748b}
 .legend2{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--s200)}
 .legend2 span{font-size:.74rem;padding:3px 8px;border-radius:6px;font-weight:600}
 
@@ -131,14 +135,15 @@ button:focus-visible,input:focus-visible,.sent-span:focus-visible{outline:3px so
       <span id="user-info" style="display:none"></span>
       <button id="login-btn" type="button">Sign in with Google</button>
       <button id="logout-btn" type="button" style="display:none">Sign Out</button>
+      <span id="sync-status" class="sync-status" role="status" aria-live="polite">Saved in this browser</span>
     </div>
   </div>
 
-  <div class="nav">
-    <button class="nav-btn active" id="navGuide">Writing Studio</button>
+  <nav class="nav" aria-label="Main sections">
+    <button class="nav-btn active" id="navGuide" aria-current="page">Writing Studio</button>
     <button class="nav-btn" id="navModels">📚 Model Paragraphs</button>
     <button class="nav-btn" id="navLive">✍️ Live Paste &amp; Export</button>
-  </div>
+  </nav>
 
   <!-- MODEL VIEW -->
   <div id="guideView"></div>
@@ -191,8 +196,8 @@ button:focus-visible,input:focus-visible,.sent-span:focus-visible{outline:3px so
       <div class="card">
         <div class="card-head"><h2>Paste a Paragraph, Map It &amp; Export</h2><span class="badge wc" id="custom-word-count">0 Words · 0 Sentences</span></div>
         <div class="meta-inputs">
-          <input type="text" id="draft-title" placeholder="Paragraph title (e.g., Price Hike)">
-          <input type="text" id="student-name" placeholder="Student name (optional)">
+          <label>Paragraph title<input type="text" id="draft-title" placeholder="e.g., Price Hike"></label>
+          <label>Student name (optional)<input type="text" id="student-name" placeholder="Student name"></label>
         </div>
         <textarea id="custom-input" aria-label="Paragraph draft" aria-describedby="custom-word-count" placeholder="Paste a model paragraph or a student's draft here..."></textarea>
         <div class="btn-row">
@@ -861,6 +866,7 @@ function renderGrades(){
   $("gradeBar").innerHTML="";
   GRADES.forEach(g=>{
     const b=document.createElement("button");b.className="grade-btn"+(g.k===grade?" active":"");
+    b.setAttribute("aria-pressed",String(g.k===grade));
     b.innerHTML=`<b>${g.name}</b><small>${g.target} words • ${MODELS.filter(m=>m.c===g.k).length} paragraphs</small>`;
     b.onclick=()=>{grade=g.k;cur=0;locked=null;hover=null;$("topicSearch").value="";savedOnly=false;renderAll();};
     $("gradeBar").appendChild(b);
@@ -878,7 +884,7 @@ function renderTabs(){
   $("saveTopic").textContent=saved?"★ Saved":"☆ Save topic";
   list().forEach((m,i)=>{
     if(!m.t.toLowerCase().includes(query)||(savedOnly&&!savedTopics.has(grade+"|"+m.t)))return;
-    const b=document.createElement("button");b.className="tab-btn"+(i===cur?" active":"");
+    const b=document.createElement("button");b.className="tab-btn"+(i===cur?" active":"");b.setAttribute("aria-pressed",String(i===cur));
     b.innerHTML=`<span class="tab-meta">${m.g} (${m.w}w)</span><span class="tab-title">${m.t}</span>`;
     b.onclick=()=>{cur=i;locked=null;hover=null;renderAll();};
     $("topicTabs").appendChild(b);
@@ -943,18 +949,21 @@ function showView(view){
   $("liveView").classList.toggle("hidden",view!=="live");
   $("navGuide").classList.toggle("active",view==="guide");
   $("navModels").classList.toggle("active",view==="models");$("navLive").classList.toggle("active",view==="live");
+  for(const [id,name] of [["navGuide","guide"],["navModels","models"],["navLive","live"]]){
+    if(view===name)$(id).setAttribute("aria-current","page");else $(id).removeAttribute("aria-current");
+  }
 }
 $("navGuide").onclick=()=>showView("guide");
 $("navModels").onclick=()=>showView("models");$("navLive").onclick=()=>showView("live");
 
 /* ===== LIVE PASTE & EXPORT ===== */
 const ROLES=[
- {val:"hook",name:"Topic Sentence"},{val:"context",name:"Point (P)"},{val:"thesis",name:"Explain (E)"},
+ {val:"unassigned",name:"Needs review"},{val:"hook",name:"Topic Sentence"},{val:"context",name:"Point (P)"},{val:"thesis",name:"Explain (E)"},
  {val:"body",name:"Illustrate (I)"},{val:"evidence",name:"Link (L)"},{val:"concl",name:"Concluding Sentence"}];
 $("liveLegend").innerHTML=ROLES.map(r=>`<span class="role-${r.val}">${r.name}</span>`).join("");
 let custom=[];
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-function defaultRole(i,n){if(i===0)return"hook";if(i===n-1&&n>=4)return"concl";return["context","thesis","body","evidence"][(i-1)%4];}
+function defaultRole(){return"unassigned";}
 function splitCustom(){
   const raw=$("custom-input").value.trim();if(!raw)return;
   const parts=raw.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g)||[raw];
@@ -979,8 +988,8 @@ function renderCustom(){
     pv.appendChild(sp);
     const row=document.createElement("div");row.className="mapper-row";
     row.innerHTML=`<div class="mapper-top"><strong>${s.id}</strong>
-      <select>${ROLES.map(o=>`<option value="${o.val}"${o.val===s.role?" selected":""}>${o.name}</option>`).join("")}</select>
-      <input type="text" value="${esc(s.note)}" placeholder="Teacher note / linking word / vocabulary..."></div>
+      <label>Sentence role<select aria-label="Role for ${s.id}">${ROLES.map(o=>`<option value="${o.val}"${o.val===s.role?" selected":""}>${o.name}</option>`).join("")}</select></label>
+      <label>Teaching note<input type="text" value="${esc(s.note)}" aria-label="Teaching note for ${s.id}" placeholder="Add a teaching note"></label></div>
       <div style="font-size:.84rem;color:#475569">${esc(s.text)}</div>`;
     row.querySelector("select").onchange=e=>{custom[i].role=e.target.value;renderCustom();};
     row.querySelector("input").oninput=e=>{custom[i].note=e.target.value;};
@@ -988,6 +997,16 @@ function renderCustom(){
   });
   if(custom.length)inspect(custom[0],pv.firstChild);
 }
+window.ParagraphLiveMapper={
+  get:()=>custom.map(s=>({...s})),
+  restore(items){
+    if(!Array.isArray(items))return;
+    const validRoles=new Set(ROLES.map(role=>role.val));
+    custom=items.filter(item=>item&&typeof item.text==="string").map((item,i)=>({id:"S"+(i+1),text:item.text,
+      role:validRoles.has(item.role)?item.role:"unassigned",note:String(item.note||"")}));
+    if(custom.length){$("custom-preview-wrapper").classList.remove("hidden");renderCustom();}
+  }
+};
 function inspect(s,el){
   document.querySelectorAll("#custom-paragraph-display .sent").forEach(x=>x.classList.remove("active"));
   if(el)el.classList.add("active");

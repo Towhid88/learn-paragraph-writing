@@ -41,8 +41,7 @@
     table.append(body); container.replaceChildren(table);
   }
   function render(){
-    if(!assessed) return;
-    if(!input.value.trim()){
+    if(!assessed || !input.value.trim()){
       result.hidden=true;
       result.replaceChildren();
       return;

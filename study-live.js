@@ -19,7 +19,7 @@
   holder.append(controls,box);
   const narrow=window.matchMedia("(max-width: 720px)");
   narrow.addEventListener("change",()=>mount.append(holder));
-  const prefs={meaning:true,synonyms:true,simple:true,advanced:true};
+  const prefs={meaning:true,synonyms:false,simple:false,advanced:false};
   try {Object.assign(prefs,JSON.parse(localStorage.getItem("paragraph-hover-options")||"{}"));} catch {}
   const labels={meaning:"Bangla meaning",synonyms:"Synonyms",simple:"Simple version",advanced:"Advanced version"};
   let selected=null, selectedElement=null;

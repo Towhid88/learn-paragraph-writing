@@ -39,7 +39,7 @@
   let progressGrade=modelMap.get(state.selected).c;
   let mode = "write", revealed = false, notice = "";
   function newRecord(m) {
-    return {revision:m.revision||null,index:0, lines:Array(m.s.length).fill(""), checked:Array(m.s.length).fill(false),
+    return {revision:m.revision||null,index:0, lines:Array(m.s.length).fill(""), freeDraft:"", checked:Array(m.s.length).fill(false),
       finalChecks:Array(4).fill(false), completedAt:null, quizAttempts:0, quizCorrect:0,
       quizTotal:0, reviews:0, interval:0, due:null, updated:0};
   }
@@ -150,7 +150,7 @@
           <div class="lex-grid">${m.v.map(([w,d])=>`<div class="lex-card"><strong>${escape(w)}</strong> — ${escape(d)}</div>`).join("")}</div>
         </details>
         ${(m.a.startsWith("Topic → Problem")?problemChecks:m.a.startsWith("Story arc")?storyChecks:revisionChecks).map(([name,desc],j)=>`<label class="studio-check"><input type="checkbox" data-final="${j}" ${r.finalChecks[j]?"checked":""}><span><strong>${escape(name)}</strong><br><small>${escape(desc)}</small></span></label>`).join("")}
-        <div class="studio-actions">${button("Back to last line","previous")}${button("Download draft","download")}
+        <div class="studio-actions">${button("Back to last line","previous")}${button("Download draft","download")}${button("Assess this paragraph","assess-final")}
         ${button(r.completedAt?"Save revision":"Complete lesson","complete",r.finalChecks.every(Boolean)?"":"disabled",true)}</div>
         <p class="studio-muted">This is a self-assessment. The app does not award an IELTS band score.</p></section>`;
     } else {
@@ -172,6 +172,17 @@
         ${button(i===total-1?"Review paragraph":"Next line","next",r.checked[i]&&r.lines[i].trim()?"":"disabled",true)}</div></section>`;
     }
     return `<div class="studio-layout">${side}${main}</div>`;
+  }
+  function renderFreeWrite(){
+    const m=model(),r=record();
+    return `<section class="studio-panel"><div class="eyebrow">Write independently</div><h3>Draft the paragraph in your own way</h3>
+      <p class="studio-muted">Use the topic and structure as support when you need it. Your draft saves automatically.</p>
+      <label class="studio-label" for="studioFreeDraft">Your paragraph</label>
+      <textarea class="studio-write" id="studioFreeDraft" placeholder="Write your paragraph here…">${escape(r.freeDraft||"")}</textarea>
+      <div class="studio-muted" id="freeDraftCount">${countLabel(r.freeDraft||"")}</div>
+      <details><summary>Compare with the model paragraph</summary><div class="studio-draft">${escape(m.s.map(s=>s[1]).join(" "))}</div></details>
+      <div class="studio-actions">${button("Return to step-by-step","mode-write")}${button("Assess this paragraph","assess-final","",true)}</div>
+    </section>`;
   }
   function shuffle(a) {
     a = a.slice();
@@ -287,14 +298,14 @@
       </section>`;
   }
   function render() {
-    const tabs=[["write","Step-by-step"],["quiz","Practice quiz"],["review","Spaced review"],["progress","Progress"]];
+    const tabs=[["write","Step-by-step"],["freewrite","Free writing"],["quiz","Practice quiz"],["review","Spaced review"],["progress","Progress"]];
     root.innerHTML=`<div class="studio-shell">
       <header class="studio-banner"><div class="eyebrow">English writing practice</div><h2>Writing Studio</h2>
       <p>Build a paragraph one sentence at a time. Practise the structure, check your work and revisit it over time.</p></header>
       <div class="studio-tabs" aria-label="Writing Studio sections">${tabs.map(([id,name])=>`<button type="button" class="studio-tab" data-action="mode-${id}" aria-pressed="${mode===id}">${name}</button>`).join("")}</div>
       <div class="studio-body">
       ${mode!=="progress"?selectors():""}
-      <div style="margin-top:18px">${mode==="write"?renderWrite():mode==="quiz"?renderQuiz():mode==="review"?renderReview():renderProgress()}</div>
+      <div style="margin-top:18px">${mode==="write"?renderWrite():mode==="freewrite"?renderFreeWrite():mode==="quiz"?renderQuiz():mode==="review"?renderReview():renderProgress()}</div>
       <div class="studio-status" role="status" aria-live="polite">${escape(notice || (storageOK?"Progress is saved in this browser.":"Browser storage is unavailable. Progress will last for this session only."))}</div>
       </div></div>`;
     root.querySelector(".studio-body h3")?.setAttribute("tabindex","-1");
@@ -330,6 +341,10 @@
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   root.addEventListener("input", e=>{
+    if(e.target.id==="studioFreeDraft"){
+      const r=record();r.freeDraft=e.target.value;r.updated=Date.now();save();
+      const count=root.querySelector("#freeDraftCount");if(count)count.textContent=countLabel(r.freeDraft);return;
+    }
     if (e.target.id!=="studioLine") return;
     const r=record(), i=r.index;
     r.lines[i]=e.target.value; r.checked[i]=false;
@@ -389,6 +404,13 @@
       save(); mode="progress"; notice="Lesson saved. Your first review is scheduled if none was already planned."; render(); return;
     }
     if (action==="download") { downloadDraft(); return; }
+    if(action==="assess-final"){
+      const input=document.getElementById("custom-input"),grade=document.getElementById("assessment-grade"),topic=document.getElementById("assessment-topic");
+      if(input){input.value=r.freeDraft||r.lines.map(s=>s.trim()).filter(Boolean).join(" ");input.dispatchEvent(new Event("input",{bubbles:true}));}
+      if(grade){grade.value=model().c;grade.dispatchEvent(new Event("change",{bubbles:true}));}
+      if(topic){topic.value=model().t;topic.dispatchEvent(new Event("input",{bubbles:true}));}
+      document.getElementById("navLive")?.click();document.getElementById("btnAssess")?.click();return;
+    }
     if (action==="start-quiz") { makeQuiz(); refreshHeading(); return; }
     if (action==="answer") {
       const q=state.quiz;
