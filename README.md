@@ -27,7 +27,7 @@ The revised HSC non-narrative models use two connected PEIL blocks and a conclus
 
 Practice quizzes give feedback on sentence roles and order. Spaced review offers a recall rating that schedules the next review. The dashboard shows completed lessons, drafts, quiz accuracy, due reviews and recent activity.
 
-Drafts and progress are stored in the current browser when storage is available. They do not sync between devices. A draft can be downloaded as text from the final revision screen.
+Drafts and progress are stored in the current browser when storage is available. When signed in with Google, the app also syncs the live writing and assessment fields, saved topics, Writing Studio drafts, completed lessons, quiz results and review history to the user's account. Sign in with the same Google account on another device to restore them. Changes made while signed out remain local until the user signs in; a draft can also be downloaded as text from the final revision screen.
 
 The live paste preview also offers language notes. Full Bangla meanings are available for sentences matching the model collection. Other pasted sentences receive vocabulary and wording suggestions when the local resources support them.
 

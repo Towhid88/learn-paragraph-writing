@@ -46,7 +46,21 @@
   function save() {
     try { localStorage.setItem(STORAGE, JSON.stringify(state)); storageOK = true; }
     catch { storageOK = false; }
+    window.dispatchEvent(new CustomEvent("paragraph-studio-state", { detail: state }));
   }
+  window.ParagraphStudioProgress = {
+    get: () => state,
+    restore: progress => {
+      if (!progress || progress.version !== 1 || !progress.topics || !Array.isArray(progress.activity)) return false;
+      state = {...fresh(), ...progress};
+      if (!modelMap.has(state.selected)) state.selected = keyFor(MODELS[0]);
+      progressGrade = modelMap.get(state.selected).c;
+      try { localStorage.setItem(STORAGE, JSON.stringify(state)); storageOK = true; }
+      catch { storageOK = false; }
+      render();
+      return true;
+    }
+  };
   function model() { return modelMap.get(state.selected) || MODELS[0]; }
   function record(key = state.selected) {
     const m = modelMap.get(key);

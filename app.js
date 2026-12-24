@@ -27,6 +27,7 @@ const userInfo = document.getElementById("user-info");
 const storageKey = "paragraphAppProgress";
 let currentUser = null;
 let saveTimer;
+let cloudReady = false;
 
 function captureProgress() {
   const fieldIds = [
@@ -57,12 +58,13 @@ export async function saveUserProgress(progressData = captureProgress()) {
   try { localStorage.setItem(storageKey, JSON.stringify(progressData)); } catch (error) {
     console.error("Could not save local progress:", error);
   }
-  if (!currentUser) return;
+  if (!currentUser || !cloudReady) return;
   try {
     await setDoc(doc(db, "users", currentUser.uid), {
       email: currentUser.email,
       displayName: currentUser.displayName,
       progress: progressData,
+      studio: window.ParagraphStudioProgress?.get() || null,
       updatedAt: new Date().toISOString()
     }, { merge: true });
   } catch (error) {
@@ -121,6 +123,7 @@ logoutBtn.addEventListener("click", async () => {
 
 document.addEventListener("input", scheduleSave);
 document.addEventListener("change", scheduleSave);
+window.addEventListener("paragraph-studio-state", scheduleSave);
 document.addEventListener("click", event => {
   if (event.target.closest(".nav-btn, .grade-btn, .tab-btn, #saveTopic, #favoritesOnly, #btnClear")) scheduleSave();
 });
@@ -128,6 +131,7 @@ document.addEventListener("click", event => {
 loadLocalProgress();
 onAuthStateChanged(auth, async user => {
   currentUser = user;
+  cloudReady = false;
   loginBtn.style.display = user ? "none" : "inline-block";
   logoutBtn.style.display = user ? "inline-block" : "none";
   userInfo.style.display = user ? "inline-block" : "none";
@@ -135,10 +139,10 @@ onAuthStateChanged(auth, async user => {
   if (!user) return;
   try {
     const snapshot = await getDoc(doc(db, "users", user.uid));
-    if (snapshot.exists() && snapshot.data().progress) {
-      restoreProgress(snapshot.data().progress);
-    } else {
-      await saveUserProgress(captureProgress());
-    }
+    const cloudData = snapshot.exists() ? snapshot.data() : {};
+    if (cloudData.progress) restoreProgress(cloudData.progress);
+    const hasCloudStudio = window.ParagraphStudioProgress?.restore(cloudData.studio) || false;
+    cloudReady = true;
+    if (!cloudData.progress || !hasCloudStudio) await saveUserProgress(captureProgress());
   } catch (error) { console.error("Error loading progress:", error); }
 });
