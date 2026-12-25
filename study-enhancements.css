@@ -40,7 +40,7 @@
 .study-inspector .study-map-panel{position:sticky;top:0;z-index:1;align-self:stretch;min-height:0;
   border-bottom:1px solid var(--s200);margin:5px 0;background:var(--s50)}
 .live-mapper-card .live-notes-holder{flex:0 1 auto;min-height:0;overflow:visible;overscroll-behavior:auto}
-.live-mapper-card .live-notes-holder .inspector-box{overflow-wrap:anywhere}
+.live-notes-holder[hidden]{display:none!important}
 .study-synonym-list{list-style:none;display:grid;gap:6px;margin:5px 0 0;padding:0}
 .study-synonym-list li{display:flex;flex-direction:column;line-height:1.4;overflow-wrap:anywhere}
 .study-synonym-list [lang="bn"]{font-family:"Nirmala UI","Noto Sans Bengali",sans-serif;color:var(--s600)}
