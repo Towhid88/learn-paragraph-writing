@@ -6,7 +6,7 @@ import {
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDrIzNXvi-aRdqprtxG8MbyfPWTl89YHU0",
@@ -25,9 +25,13 @@ const loginBtn = document.getElementById("login-btn");
 const logoutBtn = document.getElementById("logout-btn");
 const userInfo = document.getElementById("user-info");
 const storageKey = "paragraphAppProgress";
+const pendingSyncKey = "paragraphAppProgressPendingSync";
 let currentUser = null;
 let saveTimer;
 let cloudReady = false;
+let unsubscribeProgress = null;
+let restoringCloudProgress = false;
+let latestCloudVersion = 0;
 const syncStatus = document.getElementById("sync-status");
 let syncStatusTimer;
 function showSyncStatus(message){
@@ -65,7 +69,10 @@ function captureProgress() {
 }
 
 export async function saveUserProgress(progressData = captureProgress(), { quiet = false } = {}) {
-  try { localStorage.setItem(storageKey, JSON.stringify(progressData)); } catch (error) {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(progressData));
+    localStorage.setItem(pendingSyncKey, "true");
+  } catch (error) {
     console.error("Could not save local progress:", error);
     showSyncStatus("Could not save in this browser");
   }
@@ -74,14 +81,21 @@ export async function saveUserProgress(progressData = captureProgress(), { quiet
     return;
   }
   if (!quiet) showSyncStatus("Syncing…");
+  const savingUser = currentUser;
   try {
-    await setDoc(doc(db, "users", currentUser.uid), {
-      email: currentUser.email,
-      displayName: currentUser.displayName,
+    await setDoc(doc(db, "users", savingUser.uid), {
+      email: savingUser.email,
+      displayName: savingUser.displayName,
       progress: progressData,
       studio: window.ParagraphStudioProgress?.get() || null,
-      updatedAt: new Date().toISOString()
+      updatedAt: serverTimestamp()
     }, { merge: true });
+    if (currentUser?.uid === savingUser.uid) {
+      const latestLocal = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (Number(latestLocal?.updatedAt) <= Number(progressData.updatedAt)) {
+        localStorage.setItem(pendingSyncKey, "false");
+      }
+    }
     if (!quiet) showSyncStatus("Synced");
   } catch (error) {
     console.error("Error saving progress:", error);
@@ -90,6 +104,7 @@ export async function saveUserProgress(progressData = captureProgress(), { quiet
 }
 
 function scheduleSave() {
+  if (restoringCloudProgress) return;
   clearTimeout(saveTimer);
   if (syncStatus?.textContent === "Synced") showSyncStatus("");
   saveTimer = setTimeout(() => saveUserProgress(captureProgress(), { quiet: true }), 500);
@@ -97,6 +112,9 @@ function scheduleSave() {
 
 function restoreProgress(progress) {
   if (!progress || typeof progress !== "object") return;
+  const wasRestoring = restoringCloudProgress;
+  restoringCloudProgress = true;
+  try {
   for (const [id, value] of Object.entries(progress.fields || {})) {
     const element = document.getElementById(id);
     if (!element || typeof value !== "string") continue;
@@ -122,6 +140,9 @@ function restoreProgress(progress) {
       .find(button => button.querySelector(".tab-title")?.textContent === title);
     topic?.click();
   } else document.getElementById("navGuide")?.click();
+  } finally {
+    restoringCloudProgress = wasRestoring;
+  }
 }
 
 function loadLocalProgress() {
@@ -149,8 +170,11 @@ document.addEventListener("click", event => {
 
 loadLocalProgress();
 onAuthStateChanged(auth, async user => {
+  unsubscribeProgress?.();
+  unsubscribeProgress = null;
   currentUser = user;
   cloudReady = false;
+  latestCloudVersion = 0;
   loginBtn.style.display = user ? "none" : "inline-block";
   logoutBtn.style.display = user ? "inline-block" : "none";
   userInfo.style.display = user ? "inline-block" : "none";
@@ -160,15 +184,38 @@ onAuthStateChanged(auth, async user => {
   try {
     let localData=null;
     try { localData=JSON.parse(localStorage.getItem(storageKey)||"null"); } catch {}
-    const snapshot = await getDoc(doc(db, "users", user.uid));
+    const progressRef = doc(db, "users", user.uid);
+    const snapshot = await getDoc(progressRef);
+    if (currentUser?.uid !== user.uid) return;
     const cloudData = snapshot.exists() ? snapshot.data() : {};
-    const localTime=Number(localData?.updatedAt)||0;
-    const cloudTime=Number(cloudData.progress?.updatedAt)||Date.parse(cloudData.updatedAt)||0;
-    const localIsNewer=!!localData && localTime>cloudTime;
+    latestCloudVersion = snapshot.exists()
+      ? snapshot.data().updatedAt?.toMillis?.() || Date.parse(snapshot.data().updatedAt) || 0
+      : 0;
+    const localPending = localStorage.getItem(pendingSyncKey) === "true";
+    const localIsNewer = !!localData && localPending;
     if (cloudData.progress && !localIsNewer) restoreProgress(cloudData.progress);
     const hasCloudStudio=!localIsNewer && (window.ParagraphStudioProgress?.restore(cloudData.studio)||false);
     cloudReady = true;
     if (!cloudData.progress || localIsNewer || !hasCloudStudio) await saveUserProgress(captureProgress());
     else showSyncStatus("Synced");
+    unsubscribeProgress = onSnapshot(progressRef, remoteSnapshot => {
+      if (!remoteSnapshot.exists() || currentUser?.uid !== user.uid) return;
+      const remote = remoteSnapshot.data();
+      const cloudVersion = remote.updatedAt?.toMillis?.() || Date.parse(remote.updatedAt) || 0;
+      if (cloudVersion <= latestCloudVersion) return;
+      latestCloudVersion = cloudVersion;
+      if (!remote.progress) return;
+      if (localStorage.getItem(pendingSyncKey) === "true") return;
+      restoringCloudProgress = true;
+      try {
+        restoreProgress(remote.progress);
+        window.ParagraphStudioProgress?.restore(remote.studio);
+        localStorage.setItem(storageKey, JSON.stringify(remote.progress));
+      } finally {
+        restoringCloudProgress = false;
+      }
+    }, error => {
+      console.error("Error listening for cloud progress:", error);
+    });
   } catch (error) { console.error("Error loading progress:", error); showSyncStatus("Could not load cloud progress · local save remains available"); }
 });
