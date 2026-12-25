@@ -126,10 +126,9 @@ function restoreProgress(progress) {
   if (Array.isArray(progress.savedTopics)) {
     try { localStorage.setItem("paragraph-explorer-saved", JSON.stringify(progress.savedTopics)); } catch {}
     document.getElementById("favoritesOnly")?.setAttribute("aria-pressed", "false");
-    document.getElementById("navModels")?.click();
   }
   if (progress.view === "live") document.getElementById("navLive")?.click();
-  else if (progress.view === "models" || progress.modelTitle) {
+  else if (progress.view === "models" || (!progress.view && progress.modelTitle)) {
     document.getElementById("navModels")?.click();
     if (progress.modelGrade) {
       [...document.querySelectorAll(".grade-btn")]
