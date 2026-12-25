@@ -39,8 +39,7 @@
 .study-inspector .study-sentence-panel,.study-inspector .study-map-panel{margin:0;border:0;padding:5px 8px}
 .study-inspector .study-map-panel{position:sticky;top:0;z-index:1;align-self:stretch;min-height:0;
   border-bottom:1px solid var(--s200);margin:5px 0;background:var(--s50)}
-.live-mapper-card .live-notes-holder{flex:0 1 auto;min-height:0;max-height:min(48vh,440px);max-height:min(48dvh,440px);
-  overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.live-mapper-card .live-notes-holder{flex:0 1 auto;min-height:0;overflow:visible;overscroll-behavior:auto}
 .live-mapper-card .live-notes-holder .inspector-box{overflow-wrap:anywhere}
 .study-synonym-list{list-style:none;display:grid;gap:6px;margin:5px 0 0;padding:0}
 .study-synonym-list li{display:flex;flex-direction:column;line-height:1.4;overflow-wrap:anywhere}
@@ -53,14 +52,15 @@
 #mapList .map-row:hover,#mapList .map-row.active-body,#mapList .map-row.active-anchor{transform:none}
 .lex-card .resource-meaning{font-family:"Nirmala UI","Noto Sans Bengali",sans-serif}
 .sent-span[role="button"],.map-row[role="button"]{cursor:pointer}
-.mobile-topic-picker,.study-close-notes{display:none}
+.mobile-topic-picker{display:none}
+.study-close-notes{display:inline-block;border:1px solid var(--s300);border-radius:8px;background:white;
+  color:var(--s600);font:inherit;font-size:.78rem;padding:5px 9px;cursor:pointer}
 .lex-card .resource-gloss{display:block;color:var(--s600);font-size:.85em;margin-top:3px}
 @media(max-width:520px){#mapList{grid-template-columns:1fr}.study-toggle{padding:6px 9px}}
 @media(max-width:920px){
   .container .study-map-card{position:static;display:block;max-height:none}
   .container .live-mapper-card{position:static;display:block;max-height:none}
   .live-mapper-card .mapper-list{max-height:460px;overflow-y:auto}
-  .live-mapper-card .live-notes-holder{max-height:min(46vh,400px);max-height:min(46dvh,400px)}
   .study-map-card{scroll-margin-top:70px}
   .study-map-card #mapList{overflow:visible}
   .study-inspector{position:fixed;inset:auto 12px 12px;z-index:20;max-height:42vh;max-height:42dvh;
@@ -112,8 +112,7 @@
   .container .mapper-top{align-items:stretch}
   .container .mapper-top input,.container .mapper-top select{width:100%;min-height:44px}
   .paragraph-display .live-notes-holder{display:block;margin:10px 0;font-size:1rem;line-height:1.5;
-    max-height:min(48vh,440px);max-height:min(48dvh,440px);overflow-y:auto;overscroll-behavior:contain;
-    scrollbar-gutter:stable;border-radius:10px}
+    max-height:none;overflow:visible;overscroll-behavior:auto;border-radius:10px}
   .paragraph-display .live-notes-holder .inspector-box{padding:10px}
   .hint-bar>span:first-child{font-size:0}
   .hint-bar>span:first-child::after{content:"Tap a sentence or map row to view its notes.";font-size:.8rem}

@@ -22,6 +22,12 @@
   const prefs={meaning:true,synonyms:false,simple:false,advanced:false};
   try {Object.assign(prefs,JSON.parse(localStorage.getItem("paragraph-hover-options")||"{}"));} catch {}
   const labels={meaning:"Bangla meaning",synonyms:"Synonyms",simple:"Simple version",advanced:"Advanced version"};
+  const close=document.createElement("button");
+  close.type="button";
+  close.className="study-close-notes";
+  close.textContent="Close notes";
+  close.setAttribute("aria-label","Close sentence language notes");
+  close.onclick=()=>{selected=null;selectedElement=null;holder.hidden=true;};
   let selected=null, selectedElement=null;
   function buttons() {
     controls.replaceChildren();
@@ -37,10 +43,12 @@
       };
       controls.append(b);
     }
+    controls.append(close);
   }
   const baseInspect=inspect;
   inspect=function(s,el) {
     selected=s; selectedElement=el;
+    holder.hidden=false;
     if(narrow.matches && el?.after) el.after(holder);
     else if(holder.parentElement!==mount) mount.append(holder);
     holder.scrollTop=0;
