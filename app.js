@@ -205,6 +205,12 @@ onAuthStateChanged(auth, async user => {
       latestCloudVersion = cloudVersion;
       if (!remote.progress) return;
       if (localStorage.getItem(pendingSyncKey) === "true") return;
+      const studioEditor = document.activeElement?.matches?.("#studioLine, #studioFreeDraft");
+      const localStudio = window.ParagraphStudioProgress?.get?.();
+      const studioMatches = JSON.stringify(localStudio || null) === JSON.stringify(remote.studio || null);
+      // Firestore echoes our own write. Restoring it replaces the textarea and
+      // dismisses the on-screen keyboard, so only apply genuinely newer data.
+      if (studioEditor || studioMatches) return;
       restoringCloudProgress = true;
       try {
         restoreProgress(remote.progress);
