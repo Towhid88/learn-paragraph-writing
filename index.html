@@ -1086,6 +1086,7 @@ if(DATA.length)show(DATA[0],para.firstChild);
 $("btnSplit").onclick=splitCustom;$("btnHtml").onclick=exportHtml;$("btnTxt").onclick=exportTxt;$("btnClear").onclick=clearCustom;
 
 let savedOnly=false;
+try { savedOnly=localStorage.getItem("paragraph-explorer-saved-only")==="true"; } catch {}
 let savedTopics=new Set();
 function reloadSavedTopics(){
   try { const stored=JSON.parse(localStorage.getItem("paragraph-explorer-saved")||"[]"); savedTopics=new Set(Array.isArray(stored)?stored.filter(x=>typeof x==="string"):[]); } catch { savedTopics=new Set(); }
@@ -1095,16 +1096,16 @@ function persistSaved(){
   try { localStorage.setItem("paragraph-explorer-saved",JSON.stringify([...savedTopics])); } catch {}
 }
 window.addEventListener("paragraph-saved-topics-updated",()=>{reloadSavedTopics();refreshTopicFilter();});
-window.addEventListener("storage",event=>{if(event.key==="paragraph-explorer-saved"){reloadSavedTopics();refreshTopicFilter();}});
+window.addEventListener("storage",event=>{if(event.key==="paragraph-explorer-saved"){reloadSavedTopics();refreshTopicFilter();}else if(event.key==="paragraph-explorer-saved-only"){savedOnly=event.newValue==="true";refreshTopicFilter();}});
 function refreshTopicFilter(){
   const query=$("topicSearch").value.trim().toLowerCase();
   const matches=list().map((m,i)=>({m,i})).filter(({m})=>m.t.toLowerCase().includes(query)&&(!savedOnly||savedTopics.has(grade+"|"+m.t)));
   if(matches.length&&!matches.some(x=>x.i===cur)){cur=matches[0].i;locked=null;hover=null;}
   renderAll();
 }
-window.ParagraphSavedTopics={isFiltering:()=>savedOnly,setFiltering(value){savedOnly=!!value;refreshTopicFilter();}};
+
 $("topicSearch").oninput=refreshTopicFilter;
-$("favoritesOnly").onclick=()=>{savedOnly=!savedOnly;refreshTopicFilter();};
+$("favoritesOnly").onclick=()=>{savedOnly=!savedOnly;try { localStorage.setItem("paragraph-explorer-saved-only",String(savedOnly)); } catch {} refreshTopicFilter();};
 $("saveTopic").onclick=()=>{
   const key=grade+"|"+list()[cur].t;
   if(savedTopics.has(key))savedTopics.delete(key);else savedTopics.add(key);

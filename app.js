@@ -63,7 +63,7 @@ function captureProgress() {
     modelTitle: title?.textContent || "",
     modelGrade: activeGrade?.textContent || "",
     savedTopics,
-    savedOnly: window.ParagraphSavedTopics?.isFiltering?.() || false,
+
     mapper: window.ParagraphLiveMapper?.get() || [],
     updatedAt: Date.now()
   };
@@ -141,7 +141,7 @@ function restoreProgress(progress) {
       .find(button => button.querySelector(".tab-title")?.textContent === title);
     topic?.click();
   } else document.getElementById("navGuide")?.click();
-  window.ParagraphSavedTopics?.setFiltering?.(progress.savedOnly === true);
+
   } finally {
     restoringCloudProgress = wasRestoring;
   }
