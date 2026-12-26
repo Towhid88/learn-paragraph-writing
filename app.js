@@ -63,6 +63,7 @@ function captureProgress() {
     modelTitle: title?.textContent || "",
     modelGrade: activeGrade?.textContent || "",
     savedTopics,
+    savedOnly: window.ParagraphSavedTopics?.isFiltering?.() || false,
     mapper: window.ParagraphLiveMapper?.get() || [],
     updatedAt: Date.now()
   };
@@ -126,7 +127,7 @@ function restoreProgress(progress) {
   if (Array.isArray(progress.savedTopics)) {
     try { localStorage.setItem("paragraph-explorer-saved", JSON.stringify(progress.savedTopics)); } catch {}
     window.dispatchEvent(new Event("paragraph-saved-topics-updated"));
-    document.getElementById("favoritesOnly")?.setAttribute("aria-pressed", "false");
+
   }
   if (progress.view === "live") document.getElementById("navLive")?.click();
   else if (progress.view === "models" || (!progress.view && progress.modelTitle)) {
@@ -140,6 +141,7 @@ function restoreProgress(progress) {
       .find(button => button.querySelector(".tab-title")?.textContent === title);
     topic?.click();
   } else document.getElementById("navGuide")?.click();
+  window.ParagraphSavedTopics?.setFiltering?.(progress.savedOnly === true);
   } finally {
     restoringCloudProgress = wasRestoring;
   }

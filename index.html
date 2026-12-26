@@ -874,7 +874,7 @@ function renderGrades(){
     const b=document.createElement("button");b.className="grade-btn"+(g.k===grade?" active":"");
     b.setAttribute("aria-pressed",String(g.k===grade));
     b.innerHTML=`<b>${g.name}</b><small>${g.target} words • ${MODELS.filter(m=>m.c===g.k).length} paragraphs</small>`;
-    b.onclick=()=>{grade=g.k;cur=0;locked=null;hover=null;$("topicSearch").value="";savedOnly=false;renderAll();};
+    b.onclick=()=>{grade=g.k;cur=0;locked=null;hover=null;$("topicSearch").value="";renderAll();};
     $("gradeBar").appendChild(b);
   });
   const g=G();
@@ -1102,6 +1102,7 @@ function refreshTopicFilter(){
   if(matches.length&&!matches.some(x=>x.i===cur)){cur=matches[0].i;locked=null;hover=null;}
   renderAll();
 }
+window.ParagraphSavedTopics={isFiltering:()=>savedOnly,setFiltering(value){savedOnly=!!value;refreshTopicFilter();}};
 $("topicSearch").oninput=refreshTopicFilter;
 $("favoritesOnly").onclick=()=>{savedOnly=!savedOnly;refreshTopicFilter();};
 $("saveTopic").onclick=()=>{
