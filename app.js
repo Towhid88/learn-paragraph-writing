@@ -125,6 +125,7 @@ function restoreProgress(progress) {
   window.ParagraphLiveMapper?.restore(progress.mapper);
   if (Array.isArray(progress.savedTopics)) {
     try { localStorage.setItem("paragraph-explorer-saved", JSON.stringify(progress.savedTopics)); } catch {}
+    window.dispatchEvent(new Event("paragraph-saved-topics-updated"));
     document.getElementById("favoritesOnly")?.setAttribute("aria-pressed", "false");
   }
   if (progress.view === "live") document.getElementById("navLive")?.click();

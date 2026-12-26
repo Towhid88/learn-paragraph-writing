@@ -1087,10 +1087,15 @@ $("btnSplit").onclick=splitCustom;$("btnHtml").onclick=exportHtml;$("btnTxt").on
 
 let savedOnly=false;
 let savedTopics=new Set();
-try { savedTopics=new Set(JSON.parse(localStorage.getItem("paragraph-explorer-saved")||"[]")); } catch {}
+function reloadSavedTopics(){
+  try { const stored=JSON.parse(localStorage.getItem("paragraph-explorer-saved")||"[]"); savedTopics=new Set(Array.isArray(stored)?stored.filter(x=>typeof x==="string"):[]); } catch { savedTopics=new Set(); }
+}
+reloadSavedTopics();
 function persistSaved(){
   try { localStorage.setItem("paragraph-explorer-saved",JSON.stringify([...savedTopics])); } catch {}
 }
+window.addEventListener("paragraph-saved-topics-updated",()=>{reloadSavedTopics();refreshTopicFilter();});
+window.addEventListener("storage",event=>{if(event.key==="paragraph-explorer-saved"){reloadSavedTopics();refreshTopicFilter();}});
 function refreshTopicFilter(){
   const query=$("topicSearch").value.trim().toLowerCase();
   const matches=list().map((m,i)=>({m,i})).filter(({m})=>m.t.toLowerCase().includes(query)&&(!savedOnly||savedTopics.has(grade+"|"+m.t)));
