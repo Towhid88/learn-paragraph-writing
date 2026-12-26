@@ -1,4 +1,4 @@
-const CACHE_NAME = "paragraph-explorer-v7";
+const CACHE_NAME = "paragraph-explorer-v8";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -6,7 +6,7 @@ const APP_FILES = [
   "./icons/app-icon.svg",
   "./icons/app-icon-192.png",
   "./icons/app-icon-512.png",
-  "./icons/learning-english-logo.jpg",
+  "./icons/learning-english-logo.png",
   "./guided.css",
   "./guided.js",
   "./lessons.js",
